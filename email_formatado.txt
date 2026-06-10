@@ -1,0 +1,5 @@
+Prefixo: 23401
+Data: 03/06/2026
+Obs: Excedeu limite de velocidade nos seguintes horários:
+07:46 - 63 Km/h
+
