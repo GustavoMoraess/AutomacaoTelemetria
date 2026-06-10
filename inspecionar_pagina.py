@@ -5,6 +5,14 @@ import re
 
 CAMINHO_ARQUIVO = r"C:\AutomacaoTelemetria\violacoes.txt"
 
+# Limpa o relatório anterior ao iniciar o programa
+
+open(
+    CAMINHO_ARQUIVO,
+    "w",
+    encoding="utf-8"
+).close()
+
 with sync_playwright() as p:
 
     browser = p.chromium.launch(

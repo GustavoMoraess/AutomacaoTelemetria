@@ -3,6 +3,7 @@ import re
 CAMINHO_ENTRADA = r"C:\AutomacaoTelemetria\violacoes.txt"
 CAMINHO_SAIDA = r"C:\AutomacaoTelemetria\email_formatado.txt"
 
+# Limpa arquivo anterior
 open(
     CAMINHO_SAIDA,
     "w",
@@ -20,7 +21,13 @@ with open(
         for linha in arquivo.readlines()
     ]
 
-saida = []
+# -----------------------------------------
+# DICIONÁRIO:
+# chave = (prefixo, data)
+# valor = lista de violações
+# -----------------------------------------
+
+veiculos = {}
 
 i = 0
 
@@ -33,9 +40,6 @@ while i < len(linhas):
         i += 1
         continue
 
-    # Cabeçalho:
-    # 23402 03/06
-
     if re.match(
         r"^\d+\s+\d{2}/\d{2}$",
         linha
@@ -44,20 +48,16 @@ while i < len(linhas):
         partes = linha.split()
 
         prefixo = partes[0]
-
         data = partes[1]
 
-        saida.append(
-            f"Prefixo: {prefixo}"
+        chave = (
+            prefixo,
+            data
         )
 
-        saida.append(
-            f"Data: {data}/2026"
-        )
+        if chave not in veiculos:
 
-        saida.append(
-            "Obs: Excedeu limite de velocidade nos seguintes horários:"
-        )
+            veiculos[chave] = []
 
         i += 1
 
@@ -70,20 +70,17 @@ while i < len(linhas):
                 i += 1
                 continue
 
-            # Encontrou próximo veículo
             if re.match(
                 r"^\d+\s+\d{2}/\d{2}$",
                 linha_atual
             ):
                 break
 
-            # Ignora linha "Excedeu:"
             if linha_atual == "Excedeu:":
 
                 i += 1
                 continue
 
-            # Horário + velocidade
             if re.match(
                 r"^\d{2}:\d{2}\s+\d+$",
                 linha_atual
@@ -93,18 +90,55 @@ while i < len(linhas):
                     linha_atual.split()
                 )
 
-                saida.append(
-                    f"{horario} - {velocidade} Km/h"
+                registro = (
+                    horario,
+                    velocidade
                 )
 
-            i += 1
+                if registro not in veiculos[chave]:
 
-        saida.append("")
-        saida.append("")
+                    veiculos[chave].append(
+                        registro
+                    )
+
+            i += 1
 
         continue
 
     i += 1
+
+# -----------------------------------------
+# GERA SAÍDA FORMATADA
+# -----------------------------------------
+
+saida = []
+
+for (prefixo, data), eventos in sorted(
+    veiculos.items()
+):
+
+    saida.append(
+        f"Prefixo: {prefixo}"
+    )
+
+    saida.append(
+        f"Data: {data}/2026"
+    )
+
+    saida.append(
+        "Obs: Excedeu limite de velocidade nos seguintes horários:"
+    )
+
+    eventos.sort()
+
+    for horario, velocidade in eventos:
+
+        saida.append(
+            f"{horario} - {velocidade} Km/h"
+        )
+
+    saida.append("")
+    saida.append("")
 
 with open(
     CAMINHO_SAIDA,
